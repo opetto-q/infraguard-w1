@@ -2,6 +2,10 @@
 
 A beginner microservices project demonstrating communication between two containerized services using Docker networking.
 
+## Screenshots
+
+![Screenshot 1](img/1.png)
+
 ## Tech Stack
 
 - React + Vite: Frontend
@@ -28,22 +32,13 @@ docker network create infraguard
 Run the API:
 
 ```bash
-docker run -d \
-  --name quotes-api \
-  --network infraguard \
-  -p 5000:5000 \
-  quotes-api
+docker run -d --name quotes-api --network infraguard -p 5000:5000 quotes-api
 ```
 
 Run the web service:
 
 ```bash
-docker run -d \
-  --name web \
-  --network infraguard \
-  -p 3000:3000 \
-  -e QUOTES_URL=http://quotes-api:5000/quote \
-  web
+docker run -d --name web --network infraguard -p 3000:3000 -e QUOTES_URL=http://quotes-api:5000/quote web
 ```
 
 ## Access
