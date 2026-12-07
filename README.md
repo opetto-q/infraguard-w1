@@ -4,38 +4,66 @@ A beginner microservices project demonstrating communication between two contain
 
 ## Screenshots
 
-![Screenshot 1](img/1.png)
+![InfraGuard Screenshot](img/1.png)
+
+## Architecture
+
+```text
+    Browser
+        |
+        v
+Web (React + Nginx)
+        |
+        | HTTP Request
+        | QUOTES_URL
+        v
+quotes-api (Express)
+        |
+  Docker Network
+    infraguard
+```
 
 ## Tech Stack
 
 - React + Vite: Frontend
 - Nginx: Serves the frontend and proxies API requests
 - Node.js + Express: REST API for random quotes
+- pnpm: Package manager
 - Docker: Containerization
-- Docker Bridge Network: Inter-container communication
+- Docker Network: Inter-container communication
 
-## Getting Started
+## Environment Variables
 
-Build images:
+Create a `.env` file inside `quotes-api`:
+
+```env
+PORT=5000
+```
+
+The web container receives its API URL through the `QUOTES_URL` environment variable at runtime.
+
+## Run with Docker
+
+Build both images from the project root:
 
 ```bash
 docker build -t quotes-api ./quotes-api
 docker build -t web ./web
 ```
 
-Create the network:
+Create the Docker network:
 
 ```bash
 docker network create infraguard
 ```
 
-Run the API:
+Run the API container:
 
 ```bash
 docker run -d --name quotes-api --network infraguard -p 5000:5000 quotes-api
 ```
 
-Run the web service:
+Run the web container:
 
 ```bash
 docker run -d --name web --network infraguard -p 3000:3000 -e QUOTES_URL=http://quotes-api:5000/quote web
@@ -44,7 +72,7 @@ docker run -d --name web --network infraguard -p 3000:3000 -e QUOTES_URL=http://
 ## Access
 
 - Web Application: http://localhost:3000
-- API Quotes Endpoint : http://localhost:5000/quote
+- API Quotes Endpoint: http://localhost:5000/quote
 - API Health Check: http://localhost:5000/health
 
 ## Key Concepts
@@ -52,4 +80,4 @@ docker run -d --name web --network infraguard -p 3000:3000 -e QUOTES_URL=http://
 - Separate Dockerfiles and containers for each service.
 - Container communication through a user-defined Docker network.
 - Service discovery using container names instead of IP addresses.
-- API endpoint configured through the `QUOTES_URL` environment variable.
+- Runtime API configuration through the `QUOTES_URL` environment variable.
